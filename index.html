@@ -15,8 +15,8 @@ canvas{width:100%;max-width:900px;height:auto;display:block;margin:4px auto;bord
 #pad div{display:flex;gap:10px}
 .t{width:84px;height:84px;border-radius:50%;font-size:32px;font-weight:bold;color:#fff;padding:0}
 #pw{position:relative;line-height:1.1;width:auto;min-width:230px;padding:0 40px!important;transition:transform .12s;border-radius:42px;font-size:18px;padding:0 12px;background:#e90}
-#fs{position:fixed;top:6px;right:6px;z-index:9;background:#2b6;color:#fff;font-size:16px;padding:8px 12px}
-#over{display:none;position:fixed;inset:0;background:#000b;z-index:8;flex-direction:column;justify-content:center;align-items:center}
+#fs{position:fixed;top:6px;right:6px;z-index:18;background:#2b6;color:#fff;font-size:16px;padding:8px 12px}
+#over{display:none;position:fixed;inset:0;background:#000b;z-index:22;flex-direction:column;justify-content:center;align-items:center}
 #over h2{font-size:44px;margin:10px;color:#ffd800}
 #over button{font-size:28px;padding:16px 30px}
 body.full h1{display:none}body.full canvas{max-width:none;width:100vw;height:calc(100vh - 110px);object-fit:contain;margin:0;border:0}body.full #pad{max-width:none}
@@ -38,15 +38,20 @@ body.full.bkplay #bkdock{position:fixed;left:0;right:0;bottom:100px;z-index:7;ma
 body.full.bkplay #bkbar{max-width:none;margin:0;background:#120a24f0}
 #hfdim{display:none;position:fixed;inset:0;pointer-events:none;z-index:11;background:rgba(8,6,22,.24)}
 body.dim #hfdim{display:block}
-#dimb{position:fixed;top:6px;left:148px;z-index:12;background:#2a2458;color:#fff;font-size:14px;padding:6px 10px;border-width:2px}
+#dimb{position:fixed;top:6px;left:148px;z-index:18;background:#2a2458;color:#fff;font-size:14px;padding:6px 10px;border-width:2px}
 body.full #dimb{top:4px;left:132px;font-size:12px;padding:4px 8px}
-#themeb{position:fixed;top:42px;right:6px;z-index:9;background:#ffd36a;color:#222;font-size:14px;padding:6px 10px;border-width:2px}
-body.full #themeb{top:32px;font-size:12px;padding:4px 8px}
+#themeb{position:fixed;top:6px;right:142px;z-index:18;background:#ffd36a;color:#222;font-size:14px;padding:6px 10px;border-width:2px}
+body.full #themeb{top:4px;right:88px;font-size:12px;padding:4px 8px}
+#mus{z-index:18!important}
+body.wdplay #game,body.rkplay #game,body.lvplay #game{z-index:13}
+body:not(.full).wdplay canvas,body:not(.full).rkplay canvas,body:not(.full).lvplay canvas{margin-top:40px}
+body.wdplay #pad .t,body.rkplay #pad .t,body.lvplay #pad .t{opacity:1;filter:none}
+body.rkplay #pad .t[data-k="arrowleft"],body.rkplay #pad .t[data-k="arrowright"]{opacity:1;background:#447;color:#fff}
 #hfbg,#hftint,#hfspark{position:fixed;inset:0;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;pointer-events:none}
 #hfbg,#hfspark{background:transparent!important}
 #hfbg{z-index:-1}#hftint{z-index:3;background:transparent}#hfspark{z-index:1;display:none}
 #game,#menu{position:relative;z-index:2}
-#themepick{display:none;position:fixed;top:78px;left:10px;right:10px;bottom:12px;z-index:14;background:#1b1440f2;border:3px solid #ffe14a;border-radius:16px;padding:8px;overflow:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box}
+#themepick{display:none;position:fixed;top:78px;left:10px;right:10px;bottom:12px;z-index:21;background:#1b1440f2;border:3px solid #ffe14a;border-radius:16px;padding:8px;overflow:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box}
 #themepick h3{margin:4px 0 8px;color:#ffe14a}
 #themepick .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 12px}
 #themepick button{min-height:52px;min-width:108px;font-size:16px}
@@ -61,7 +66,9 @@ body.full.wdplay #pad,body.full.rkplay #pad,body.full.lvplay #pad{position:fixed
 body.full.wdplay #wdbar,body.full.rkplay #rkbar,body.full.lvplay #lvbar{position:fixed;left:0;right:0;z-index:15;max-width:none;margin:0;background:#120a24f0;padding:4px 6px}
 body.full.wdplay canvas,body.full.rkplay canvas,body.full.lvplay canvas{object-fit:fill;width:100vw;margin:0}
 body.full #menu{padding-top:84px}
-body.full #themeb{top:4px;right:88px}
+body.full #themeb{top:4px;right:88px;z-index:18}
+body:not(.full) #menu{padding-top:28px}
+@media (max-width:860px){body:not(.full) h1{font-size:20px;line-height:1.2;margin:8px 0 4px}body:not(.full) h1 #hfv{font-size:13px}body:not(.full) #menu{padding-top:32px}}
 #blockb,#hopb,#woodsb,#rockb2{display:none}
 #rkbar{display:none;flex-wrap:wrap;justify-content:center;gap:8px;max-width:900px;margin:6px auto;align-items:center}
 #rkbar button{min-height:44px;font-size:14px;padding:6px 8px;touch-action:manipulation}
@@ -73,7 +80,7 @@ body.full #themeb{top:4px;right:88px}
 #fightfun{display:none;flex-wrap:wrap;justify-content:center;gap:6px;max-width:900px;margin:4px auto}
 #fightfun button{min-height:44px;font-size:14px;padding:6px 10px;background:#24184a;color:#fff}
 </style></head><body class="dim">
-<button id="donep" style="display:none;position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9;background:#ffd800;font-size:18px;padding:8px 16px">🏠 Done Practicing</button><button id="fs">⛶ Big Screen</button><button id="mus" style="position:fixed;top:6px;left:6px;z-index:9;background:#fd0;font-size:16px;padding:8px 12px">🎵 Music ON</button><button id="dimb" type="button" aria-label="Dim or bright screen">🌙 Dim</button><button id="themeb" type="button" aria-label="Screen colors and backgrounds">🎨 Screen</button>
+<button id="donep" style="display:none;position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9;background:#ffd800;font-size:18px;padding:8px 16px">🏠 Done Practicing</button><button id="fs">⛶ Big Screen</button><button id="mus" style="position:fixed;top:6px;left:6px;z-index:18;background:#fd0;font-size:16px;padding:8px 12px">🎵 Music ON</button><button id="dimb" type="button" aria-label="Dim or bright screen">🌙 Dim</button><button id="themeb" type="button" aria-label="Screen colors and backgrounds">🎨 Screen</button>
 <canvas id="hfbg" aria-hidden="true"></canvas><div id="hftint" aria-hidden="true"></div><canvas id="hfspark" aria-hidden="true"></canvas><div id="hfdim" aria-hidden="true"></div>
 <div id="themepick" role="dialog" aria-label="Screen colors and backgrounds">
  <button id="themeclose" type="button">✖ Close</button>
@@ -4602,6 +4609,16 @@ function ensureAnimals(near){var f=0,g=0;WD.animals.forEach(function(a){if(a.kin
 function padHide(hide){["invb","telb","pick60"].forEach(function(id){var b=document.getElementById(id);if(!b)return;
   if(hide){if(b.dataset.wdd==null)b.dataset.wdd=b.style.display||"";b.style.display="none"}
   else if(b.dataset.wdd!=null){b.style.display=b.dataset.wdd;delete b.dataset.wdd}})}
+function hudInset(){var ids=["wdhome","rkhome","lvhome"],home=null;
+ for(var i=0;i<ids.length;i++){var el=document.getElementById(ids[i]);if(el&&el.style.display!=="none"){home=el;break}}
+ if(!home||!c)return 10;
+ var hr=home.getBoundingClientRect(),cr=c.getBoundingClientRect();
+ if(!cr.width)return 10;
+ var inset=(hr.right-cr.left)*(900/cr.width)+12;
+ return Math.max(10,Math.min(240,inset))}
+window.hudInset=hudInset;
+function padBright(){document.querySelectorAll("#pad .t, #pad #pw, #recb").forEach(function(b){if(!b)return;b.style.opacity="1";b.style.filter="none"})}
+window.padBright=padBright;
 function modeFit(bar){window.modeFit=modeFit;
  var padH=Math.max(96,(pad&&pad.offsetHeight)||100),barH=(bar&&bar.offsetHeight)||0;
  if(!document.body.classList.contains("full")){
@@ -4628,7 +4645,7 @@ function wdEnter(){if(menu.style.display==="none"||on)return;if(typeof BK!=="und
  for(var kk in k)k[kk]=0;
  menu.style.display="none";over.style.display="none";game.style.display="block";donep.style.display="none";
  if(window.wdhome)wdhome.style.display="block";if(window.wdbar)wdbar.style.display="flex";
- padHide(1);document.body.classList.add("wdplay");ensureAnimals(1);
+ padHide(1);document.body.classList.add("wdplay");padBright();ensureAnimals(1);
  say(WD.nights?("Welcome back! Night "+WD.nights+" of 100"):"Woods Survival! Find food, camp, and dig for treasure!",150);
  try{talk("Welcome to the woods! Let's camp!","force")}catch(e){}
  wdFit()}
@@ -4757,10 +4774,11 @@ function drawWorld(){x.save();x.translate(-WD.cam,0);
  x.restore()}
 function hudBox(bx,by,bw,bh){x.globalAlpha=.9;x.fillStyle="#1d1446";x.beginPath();if(x.roundRect)x.roundRect(bx,by,bw,bh,10);else x.rect(bx,by,bw,bh);x.fill();x.globalAlpha=1}
 function wdHud(){x.save();x.setTransform(1,0,0,1,0,0);
- hudBox(10,8,168,22);x.fillStyle="#fff";x.font="bold 13px sans-serif";x.textAlign="left";x.textBaseline="middle";x.fillText("🏕️ Night "+WD.nights+"/100",18,19);
+ var lx=window.hudInset?window.hudInset():10;
+ hudBox(lx,8,168,22);x.fillStyle="#fff";x.font="bold 13px sans-serif";x.textAlign="left";x.textBaseline="middle";x.fillText("🏕️ Night "+WD.nights+"/100",lx+8,19);
  hudBox(722,8,168,22);x.fillStyle="#ffe14a";x.fillText((WD.phase==="night"?"🌙 ":"☀️ ")+Math.ceil(WD.left/60)+"s   🍎 "+WD.food,730,19);
- hudBox(10,34,128,18);x.fillStyle="#3a2a10";x.fillRect(16,40,88,8);x.fillStyle=WD.warm>35?"#7dff9a":"#ffb347";x.fillRect(16,40,88*clamp(WD.warm,0,100)/100,8);
- x.fillStyle="#fff";x.font="bold 10px sans-serif";x.fillText("Warm",108,44);
+ hudBox(lx,34,128,18);x.fillStyle="#3a2a10";x.fillRect(lx+6,40,88,8);x.fillStyle=WD.warm>35?"#7dff9a":"#ffb347";x.fillRect(lx+6,40,88*clamp(WD.warm,0,100)/100,8);
+ x.fillStyle="#fff";x.font="bold 10px sans-serif";x.fillText("Warm",lx+98,44);
  var ix=10,iy=392;hudBox(8,378,Math.min(420,18+ITEMS.length*28+(WD.tool?28:0)+(WD.helper?28:0)+(WD.prize?28:0)),28);
  ITEMS.forEach(function(it){x.font="16px serif";x.textAlign="center";x.globalAlpha=WD.items[it.id]?1:.28;x.fillText(it.em,ix+12,394);if(WD.items[it.id]){x.font="bold 9px sans-serif";x.fillStyle="#ffe14a";x.fillText(String(WD.items[it.id]),ix+20,402);x.fillStyle="#fff"}ix+=28});
  if(WD.tool){x.globalAlpha=1;x.font="16px serif";x.fillText("🛠️",ix+12,394);ix+=28}
@@ -4842,14 +4860,14 @@ function rkEnter(){if(menu.style.display==="none"||on)return;if(typeof BK!=="und
  for(var kk in k)k[kk]=0;
  menu.style.display="none";over.style.display="none";game.style.display="block";donep.style.display="none";
  if(window.rkhome)rkhome.style.display="block";if(window.rkbar)rkbar.style.display="flex";
- padHide(1);document.body.classList.add("rkplay");setBar();
+ padHide(1);document.body.classList.add("rkplay");if(window.padBright)padBright();setBar();
  say("Rocket Trip! Walk to the rocket and hop in!",150);
  try{talk("Let's fly the rocket to other planets!","force");beep(520,.08,"triangle")}catch(e){}
  rkFit()}
 function rkExit(){if(!RK.act)return;save();RK.act=0;RK.mode="pad";for(var kk in k)k[kk]=0;
  if(window.rkhome)rkhome.style.display="none";if(window.rkbar)rkbar.style.display="none";
  padHide(0);document.body.classList.remove("rkplay");c.style.height="";showMenu()}
-function goSpace(){RK.mode="space";RK.planet="";RK.launch=0;RK.px=450;RK.py=250;RK.vy=0;setBar();
+function goSpace(){RK.mode="space";RK.planet="";RK.launch=0;RK.px=450;RK.py=318;RK.vy=0;setBar();
  say("Pick a planet! Tap a world or a planet button.",150);try{tada()}catch(e){}}
 function launch(){if(RK.mode!=="pad")return;RK.launch=90;say("3... 2... 1... Blast off!",90);try{whoosh(1.1,true);tune([392,523,659,784],70,"triangle",.12)}catch(e){}}
 function land(id){var p=planetOf(id);RK.mode="planet";RK.planet=p.id;RK.visit[p.id]=1;save();
@@ -4908,10 +4926,14 @@ function drawSpace(){x.fillStyle="#070b1c";x.fillRect(0,0,900,420);
  PLANETS.forEach(function(p,i){var px=70+i*118,py=140+(i%2)*78,r=28;
   x.fillStyle=p.gnd;x.beginPath();x.arc(px,py,r,0,7);x.fill();
   if(p.id==="ring"){x.strokeStyle="#ffe08a";x.lineWidth=4;x.beginPath();x.ellipse(px,py,52,14,-.3,0,7);x.stroke()}
-  if(p.id==="crystal"){x.fillStyle="#7ef0e0";x.beginPath();x.moveTo(px,py-10);x.lineTo(px+8,py+6);x.lineTo(px-8,py+6);x.fill()}
-  x.fillStyle="#fff";x.font="bold 13px sans-serif";x.textAlign="center";x.fillText(p.em+" "+p.n,px,py+r+16);
-  if(RK.visit[p.id]){x.font="12px sans-serif";x.fillText("visited",px,py+r+30)}});
- drawRocket(RK.px,RK.py,0.7)}
+  if(p.id==="crystal"){x.fillStyle="#7ef0e0";x.beginPath();x.moveTo(px,py-10);x.lineTo(px+8,py+6);x.lineTo(px-8,py+6);x.fill()}});
+ drawRocket(RK.px,RK.py,0.7);
+ PLANETS.forEach(function(p,i){var px=70+i*118,py=140+(i%2)*78,r=28,lab=p.em+" "+p.n;
+  x.font="bold 13px sans-serif";x.textAlign="center";
+  var tw=Math.max(54,x.measureText(lab).width+12);
+  x.fillStyle="rgba(7,11,28,.88)";x.fillRect(px-tw/2,py+r+4,tw,16);
+  x.fillStyle="#fff";x.fillText(lab,px,py+r+16);
+  if(RK.visit[p.id]){x.font="12px sans-serif";x.fillStyle="rgba(7,11,28,.88)";x.fillRect(px-28,py+r+20,56,14);x.fillStyle="#ffe14a";x.fillText("visited",px,py+r+30)}})}
 function drawPlanet(){var p=planetOf(RK.planet),g=x.createLinearGradient(0,0,0,420);g.addColorStop(0,p.sky0);g.addColorStop(1,p.sky1);x.fillStyle=g;x.fillRect(0,0,900,420);
  if(p.id==="moon"||p.id==="ring"){x.fillStyle="#fff";for(var i=0;i<28;i++){x.globalAlpha=.5;x.fillRect((i*83)%900,(i*47)%180,2,2)}x.globalAlpha=1}
  if(p.id==="ring"){x.strokeStyle="rgba(255,220,120,.7)";x.lineWidth=10;x.beginPath();x.ellipse(450,90,260,36,-.15,0,7);x.stroke()}
@@ -4927,10 +4949,11 @@ function drawPlanet(){var p=planetOf(RK.planet),g=x.createLinearGradient(0,0,0,4
  drawHero(RK.px,RK.py,RK.hero&&RK.hero.c||"#6ec6ff");
  x.restore()}
 function hud(){x.save();x.setTransform(1,0,0,1,0,0);
- x.globalAlpha=.9;x.fillStyle="#1d1446";x.beginPath();if(x.roundRect)x.roundRect(10,8,176,22,10);else x.rect(10,8,176,22);x.fill();
+ var lx=window.hudInset?window.hudInset():10;
+ x.globalAlpha=.9;x.fillStyle="#1d1446";x.beginPath();if(x.roundRect)x.roundRect(lx,8,176,22,10);else x.rect(lx,8,176,22);x.fill();
  x.globalAlpha=1;x.fillStyle="#fff";x.font="bold 13px sans-serif";x.textAlign="left";x.textBaseline="middle";
  var label=RK.mode==="planet"?planetOf(RK.planet).em+" "+planetOf(RK.planet).n:RK.mode==="space"?"🚀 Space":"🚀 Rocket Pad";
- x.fillText(label,18,19);
+ x.fillText(label,lx+8,19);
  x.globalAlpha=.9;x.fillStyle="#1d1446";x.beginPath();if(x.roundRect)x.roundRect(742,8,148,22,10);else x.rect(742,8,148,22);x.fill();
  x.globalAlpha=1;x.fillStyle="#ffe14a";x.fillText("⭐ "+RK.stars,752,19);
  if(RK.msgT>0&&RK.msg){x.font="bold 14px sans-serif";var tw=Math.min(520,x.measureText(RK.msg).width+24);x.globalAlpha=.88;x.fillStyle="#1d1446";x.beginPath();if(x.roundRect)x.roundRect(450-tw/2,58,tw,24,12);else x.rect(450-tw/2,58,tw,24);x.fill();
@@ -5120,10 +5143,10 @@ function lvEnter(kind,n){if(pick.h==null)pick.h=0;if(menu.style.display==="none"
  for(var kk in k)k[kk]=0;menu.style.display="none";game.style.display="block";over.style.display="none";
  ["invb","telb","pick60"].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display="none"});
  if(window.lvhome)lvhome.style.display="block";if(window.lvbar)lvbar.style.display="flex";
- document.body.classList.add("lvplay");hideSub();
+ document.body.classList.add("lvplay");if(window.padBright)padBright();hideSub();
  LV.msg=(LV.theme.em+" "+LV.theme.n+(kind==="endless"?" · Level "+LV.n:"")+"! Collect 5 stars!");LV.msgT=140;
  sticker(kind==="endless"?"endless":kind,LV.theme.n);lvFit()}
-function alertWait(){var b=document.getElementById("morelvb");if(b)b.textContent="Pick a hero first! 👆"}
+function alertWait(){if(pick.h==null)pick.h=0;var b=document.getElementById("morelvb");if(b)b.textContent="🗺️ More Levels"}
 function lvExit(){if(!LV.act)return;LV.act=0;document.body.classList.remove("lvplay");["invb","telb","pick60"].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display=""});if(window.lvhome)lvhome.style.display="none";if(window.lvbar)lvbar.style.display="none";c.style.height="";showMenu()}
 function lvNext(){if(LV.kind==="endless"){LV.n++;try{localStorage.hfEndless=String(LV.n)}catch(e){}genLevel("endless",LV.n);LV.msg="♾️ Endless level "+LV.n+"!";LV.msgT=120;if(LV.n>=8)winPrize()}
  else{lvExit()}}
@@ -5153,8 +5176,8 @@ function lvDraw(){var th=LV.theme,g=x.createLinearGradient(0,0,0,420);g.addColor
  LV.stars.forEach(function(s){if(s.got)return;x.font="20px serif";x.textAlign="center";x.fillText("⭐",s.x,s.y)});
  var col=LV.hero&&LV.hero.c||"#6ec6ff";x.fillStyle=col;x.fillRect(LV.px-12,LV.py-42,24,30);x.fillStyle="#ffe0c2";x.fillRect(LV.px-10,LV.py-60,20,18);
  x.restore();
- x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=.9;x.fillStyle="#1d1446";x.beginPath();if(x.roundRect)x.roundRect(10,8,210,22,10);else x.rect(10,8,210,22);x.fill();
- x.globalAlpha=1;x.fillStyle="#fff";x.font="bold 13px sans-serif";x.textAlign="left";x.textBaseline="middle";x.fillText(th.em+" "+(LV.kind==="endless"?"Endless "+LV.n:th.n),18,19);
+ x.save();x.setTransform(1,0,0,1,0,0);var lx=window.hudInset?window.hudInset():10;x.globalAlpha=.9;x.fillStyle="#1d1446";x.beginPath();if(x.roundRect)x.roundRect(lx,8,210,22,10);else x.rect(lx,8,210,22);x.fill();
+ x.globalAlpha=1;x.fillStyle="#fff";x.font="bold 13px sans-serif";x.textAlign="left";x.textBaseline="middle";x.fillText(th.em+" "+(LV.kind==="endless"?"Endless "+LV.n:th.n),lx+8,19);
  x.fillStyle="#ffe14a";x.fillText("⭐ "+Math.max(0,LV.got)+"/"+LV.need,760,19);
  if(LV.msgT>0){x.font="bold 14px sans-serif";var tw=Math.min(500,x.measureText(LV.msg).width+22);x.fillStyle="rgba(29,20,70,.85)";x.beginPath();if(x.roundRect)x.roundRect(450-tw/2,58,tw,24,12);else x.rect(450-tw/2,58,tw,24);x.fill();x.fillStyle="#ffe14a";x.textAlign="center";x.fillText(LV.msg,450,70)}
  x.restore()}
@@ -5191,8 +5214,8 @@ function hideSub(){var s=document.getElementById("submenu");if(s)s.style.display
 function showSub(title,items){var s=document.getElementById("submenu");if(!s)return;s.style.display="block";s.innerHTML="<b style='color:#ffe14a'>"+title+"</b><div style='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px'></div>";
  var row=s.lastChild;items.forEach(function(it){var b=document.createElement("button");b.type="button";b.textContent=it.t;b.style.background=it.bg||"#fff6d8";b.onclick=it.fn;row.appendChild(b)});
  var c=document.createElement("button");c.type="button";c.textContent="✖ Close";c.onclick=hideSub;row.appendChild(c)}
-function need(){if(pick.h==null){alertWait();return 0}return 1}
-document.getElementById("morelvb").onclick=function(){showSub("🗺️ More Levels",THEMES.map(function(th){return{t:th.em+" "+th.n,fn:function(){if(need())lvEnter(th.id,1)}}}))};
+function need(){if(pick.h==null)pick.h=0;var b=document.getElementById("morelvb");if(b)b.textContent="🗺️ More Levels";return 1}
+document.getElementById("morelvb").onclick=function(){if(pick.h==null)pick.h=0;this.textContent="🗺️ More Levels";showSub("🗺️ More Levels",THEMES.map(function(th){return{t:th.em+" "+th.n,fn:function(){if(need())lvEnter(th.id,1)}}}))};
 document.getElementById("endlessb").onclick=function(){if(!need())return;var n=parseInt(localStorage.hfEndless||"1",10)||1;lvEnter("endless",n)};
 document.getElementById("sillyb").onclick=function(){showSub("😄 Silly Friends",SILLY.map(function(s){return{t:s.em+" "+s.n,fn:function(){sillyEnter(s.id)}}}))};
 document.getElementById("styleb").onclick=function(){showSub("👗 Style", [
