@@ -57,19 +57,19 @@ body.tint-yellow #hftint{background:rgba(255,210,70,.16)}
 body.tint-white #hfdim{display:none}
 #wdbar{display:none;flex-wrap:wrap;justify-content:center;gap:8px;max-width:900px;margin:6px auto;align-items:center}
 #wdbar button{min-height:52px;font-size:18px;padding:8px 14px;touch-action:manipulation}
-body.full.wdplay #pad{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#120a24f0;max-width:none}
-body.full.wdplay #wdbar{position:fixed;left:0;right:0;bottom:100px;z-index:7;max-width:none;margin:0;background:#120a24f0}
+body.full.wdplay #pad,body.full.rkplay #pad,body.full.lvplay #pad{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#120a24f0;max-width:none}
+body.full.wdplay #wdbar,body.full.rkplay #rkbar,body.full.lvplay #lvbar{position:fixed;left:0;right:0;z-index:15;max-width:none;margin:0;background:#120a24f0;padding:4px 6px}
+body.full.wdplay canvas,body.full.rkplay canvas,body.full.lvplay canvas{object-fit:fill;width:100vw;margin:0}
+body.full #menu{padding-top:84px}
+body.full #themeb{top:4px;right:88px}
+#blockb,#hopb,#woodsb,#rockb2{display:none}
 #rkbar{display:none;flex-wrap:wrap;justify-content:center;gap:8px;max-width:900px;margin:6px auto;align-items:center}
 #rkbar button{min-height:44px;font-size:14px;padding:6px 8px;touch-action:manipulation}
-body.full.rkplay #pad{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#120a24f0;max-width:none}
-body.full.rkplay #rkbar{position:fixed;left:0;right:0;bottom:100px;z-index:7;max-width:none;margin:0;background:#120a24f0}
 #moderow{margin:8px auto 4px;max-width:940px}
 #moderow button,#funrow button{font-size:20px;padding:10px 14px;min-height:52px}
 #funrow{margin:4px auto 6px;max-width:940px}
 #lvbar{display:none;flex-wrap:wrap;justify-content:center;gap:8px;max-width:900px;margin:6px auto}
 #lvbar button{min-height:52px;font-size:16px;padding:8px 12px;touch-action:manipulation}
-body.full.lvplay #pad{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#120a24f0;max-width:none}
-body.full.lvplay #lvbar{position:fixed;left:0;right:0;bottom:100px;z-index:7;max-width:none;margin:0;background:#120a24f0}
 #fightfun{display:none;flex-wrap:wrap;justify-content:center;gap:6px;max-width:900px;margin:4px auto}
 #fightfun button{min-height:44px;font-size:14px;padding:6px 10px;background:#24184a;color:#fff}
 </style></head><body class="dim">
@@ -4602,10 +4602,22 @@ function ensureAnimals(near){var f=0,g=0;WD.animals.forEach(function(a){if(a.kin
 function padHide(hide){["invb","telb","pick60"].forEach(function(id){var b=document.getElementById(id);if(!b)return;
   if(hide){if(b.dataset.wdd==null)b.dataset.wdd=b.style.display||"";b.style.display="none"}
   else if(b.dataset.wdd!=null){b.style.display=b.dataset.wdd;delete b.dataset.wdd}})}
-function wdFit(){if(!WD.act)return;if(!document.body.classList.contains("full")){if(c.style.height)c.style.height="";return}
- var padH=Math.max(96,(pad&&pad.offsetHeight)||100),barH=(window.wdbar&&wdbar.offsetHeight)||58;
- var avail=Math.max(160,innerHeight-52-padH-barH-8),byW=innerWidth*(420/900),next=Math.min(avail,byW)+"px";
- if(c.style.height!==next)c.style.height=next}
+function modeFit(bar){window.modeFit=modeFit;
+ var padH=Math.max(96,(pad&&pad.offsetHeight)||100),barH=(bar&&bar.offsetHeight)||0;
+ if(!document.body.classList.contains("full")){
+  if(bar)bar.style.bottom="";
+  if(c.style.height)c.style.height="";
+  var top=c.getBoundingClientRect().top,natural=c.getBoundingClientRect().width*(420/900);
+  var room=innerHeight-top-padH-barH-16;
+  if(natural>room){var next=Math.max(160,room)+"px";c.style.objectFit="contain";c.style.height=next}
+  else if(c.style.objectFit)c.style.objectFit="";
+  return}
+ if(bar)bar.style.bottom=padH+"px";
+ var top=46,barTop=innerHeight-padH-barH,avail=Math.max(180,barTop-top-4),next=avail+"px";
+ c.style.marginTop=top+"px";c.style.objectFit="fill";
+ if(c.style.height!==next)c.style.height=next;if(c.style.width!=="100vw")c.style.width="100vw"}
+window.modeFit=modeFit;
+function wdFit(){if(!WD.act)return;modeFit(window.wdbar)}
 function wdEnter(){if(menu.style.display==="none"||on)return;if(typeof BK!=="undefined"&&BK.act)return;
  try{mrStop()}catch(e){}
  load();makeDigs();WD.act=1;WD.t=0;WD.last=0;WD.px=220;WD.py=350;WD.vy=0;WD.f=1;WD.gnd=1;WD.cam=0;
@@ -4772,13 +4784,14 @@ var digB=mkb("wddig","⛏️ Dig","#e7c39a"),eatB=mkb("wdeat","🍎 Eat food","#
 game.appendChild(bar);
 digB.onclick=function(){if(WD.act)doDig()};eatB.onclick=function(){if(WD.act)eatFood()};tipB.onclick=function(){if(WD.act){if(WD.helper)helperTalk();else say("Dig carefully. A rare glowing helper may pop out!",110)}};
 var home=document.createElement("button");home.id="wdhome";home.type="button";home.textContent="🏠 Back to Heroes";
-home.style.cssText="display:none;position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9;background:#ffd800;font-size:18px;min-height:48px;padding:8px 16px;touch-action:manipulation";
+home.style.cssText="display:none;position:fixed;top:46px;left:8px;z-index:16;background:#ffd800;font-size:16px;min-height:40px;padding:6px 10px;touch-action:manipulation";
 home.onclick=function(){wdExit()};document.body.appendChild(home);
 window.wdbar=bar;window.wdhome=home;window.wdEnter=wdEnter;window.wdExit=wdExit;
 addEventListener("resize",function(){if(WD.act)wdFit()});addEventListener("fullscreenchange",function(){setTimeout(function(){if(WD.act)wdFit()},60)});
 try{var oTap=canvasTap;canvasTap=function(cx,cy){if(WD.act){wdTap(cx,cy);return}return oTap.apply(this,arguments)}}catch(e){}
 var woodsb=document.getElementById("woodsb");
-if(woodsb)woodsb.onclick=function(){if(pick.h==null){woodsb.textContent="Pick a hero first! 👆";return}woodsb.textContent="🏕️ Woods Survival";wdEnter()};
+if(woodsb)woodsb.onclick=function(){if(pick.h==null)pick.h=0;woodsb.textContent="🏕️ Woods Survival";wdEnter()};
+var woodstopBtn=document.getElementById("woodstop");if(woodstopBtn)woodstopBtn.onclick=function(){if(pick.h==null)pick.h=0;wdEnter()};
 try{var oLoop=loop;loop=function(){if(WD.act){try{wdFrame()}catch(err){console.error(err)}requestAnimationFrame(loop);return}return oLoop.apply(this,arguments)}}catch(e){}
 try{var oShow=showMenu;showMenu=function(){if(WD.act){WD.act=0}return oShow.apply(this,arguments)}}catch(e){}
 try{var oMr=mrStart;mrStart=function(){if(WD.act)return;return oMr.apply(this,arguments)}}catch(e){}
@@ -4814,10 +4827,7 @@ function load(){RK.visit={};RK.stars=0;try{var s=JSON.parse(localStorage.hfRocke
 function padHide(hide){["invb","telb","pick60"].forEach(function(id){var b=document.getElementById(id);if(!b)return;
   if(hide){if(b.dataset.rkd==null)b.dataset.rkd=b.style.display||"";b.style.display="none"}
   else if(b.dataset.rkd!=null){b.style.display=b.dataset.rkd;delete b.dataset.rkd}})}
-function rkFit(){if(!RK.act)return;if(!document.body.classList.contains("full")){if(c.style.height)c.style.height="";return}
- var padH=Math.max(96,(pad&&pad.offsetHeight)||100),barH=(window.rkbar&&rkbar.offsetHeight)||58;
- var avail=Math.max(160,innerHeight-52-padH-barH-8),byW=innerWidth*(420/900),next=Math.min(avail,byW)+"px";
- if(c.style.height!==next)c.style.height=next}
+function rkFit(){if(!RK.act)return;if(window.modeFit)window.modeFit(window.rkbar)}
 function setBar(){if(!window.rkbar)return;
  var pad=RK.mode==="pad",space=RK.mode==="space",pl=RK.mode==="planet";
  rkenter.style.display=pad?"inline-block":"none";
@@ -4943,16 +4953,15 @@ rklaunch.onclick=function(){if(RK.act)launch()};
 rkback.onclick=function(){if(RK.act)backRocket()};
 rkhome2.onclick=function(){rkExit()};
 var home=document.createElement("button");home.id="rkhome";home.type="button";home.textContent="🏠 Back to Heroes";
-home.style.cssText="display:none;position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9;background:#ffd800;font-size:18px;min-height:48px;padding:8px 16px;touch-action:manipulation";
+home.style.cssText="display:none;position:fixed;top:46px;left:8px;z-index:16;background:#ffd800;font-size:16px;min-height:40px;padding:6px 10px;touch-action:manipulation";
 home.onclick=function(){rkExit()};document.body.appendChild(home);
 window.rkbar=bar;window.rkhome=home;window.rkenter=rkenter;window.rklaunch=rklaunch;window.rkback=rkback;window.rkhome2=rkhome2;
 window.rkEnter=rkEnter;window.rkExit=rkExit;
 addEventListener("resize",function(){if(RK.act)rkFit()});addEventListener("fullscreenchange",function(){setTimeout(function(){if(RK.act)rkFit()},60)});
 try{var oTap=canvasTap;canvasTap=function(cx,cy){if(RK.act){rkTap(cx,cy);return}return oTap.apply(this,arguments)}}catch(e){}
-function needHero(btn,label){if(pick.h==null){btn.textContent="Pick a hero first! 👆";return 0}btn.textContent=label;return 1}
-function startRocket(btn){if(!needHero(btn,btn.id==="rockb2"?"🚀 Rocket Trip":"🚀 Rocket Trip"))return;rkEnter()}
+function needHero(btn,label){if(pick.h==null)pick.h=0;if(btn)btn.textContent=label;return 1}
+function startRocket(btn){if(!needHero(btn,"🚀 Rocket Trip"))return;rkEnter()}
 ["rockb","rockb2"].forEach(function(id){var b=document.getElementById(id);if(b)b.onclick=function(){startRocket(b)}});
-var woodstop=document.getElementById("woodstop");if(woodstop)woodstop.onclick=function(){var b=document.getElementById("woodsb");if(b)b.click()};
 var blocktop=document.getElementById("blocktop");if(blocktop)blocktop.onclick=function(){var b=document.getElementById("blockb");if(b)b.click()};
 var hoptop=document.getElementById("hoptop");if(hoptop)hoptop.onclick=function(){var b=document.getElementById("hopb");if(b)b.click()};
 try{var oLoop=loop;loop=function(){if(RK.act){try{rkFrame()}catch(err){console.error(err)}requestAnimationFrame(loop);return}return oLoop.apply(this,arguments)}}catch(e){}
@@ -5104,10 +5113,8 @@ function genLevel(kind,n){var th=themeFor(kind,n),seed=(kind==="endless"?n*97:ki
  for(var i=0;i<8;i++){var x=180+i*200+hash(seed+i)*40,y=250-hash(seed+i*3)*70,w=90+hash(seed+i*5)*50;LV.plats.push({x:x,y:y,w:w,h:16,move:th.deco==="cloud"||kind==="endless"&&i%3==0});LV.stars.push({x:x+w/2,y:y-24,got:0})}
  if(th.deco==="sled")LV.plats.push({x:400,y:300,w:280,h:14,slide:1});
  LV.px=80;LV.py=350;LV.vy=0;LV.cam=0}
-function lvFit(){if(!LV.act)return;if(!document.body.classList.contains("full")){if(c.style.height)c.style.height="";return}
- var padH=Math.max(96,(pad&&pad.offsetHeight)||100),barH=(window.lvbar&&lvbar.offsetHeight)||52;
- var avail=Math.max(160,innerHeight-52-padH-barH-8),byW=innerWidth*(420/900),next=Math.min(avail,byW)+"px";if(c.style.height!==next)c.style.height=next}
-function lvEnter(kind,n){if(pick.h==null){alertWait();return}if(menu.style.display==="none"&&!LV.act)return;
+function lvFit(){if(!LV.act&&!SB.act)return;if(window.modeFit)window.modeFit(window.lvbar)}
+function lvEnter(kind,n){if(pick.h==null)pick.h=0;if(menu.style.display==="none"&&!LV.act)return;
  try{mrStop()}catch(e){}
  LV.act=1;LV.kind=kind;LV.n=n||1;LV.hero=C[pick.h];LV.t=0;genLevel(kind,LV.n);
  for(var kk in k)k[kk]=0;menu.style.display="none";game.style.display="block";over.style.display="none";
@@ -5163,7 +5170,7 @@ var SILLY=[
  {id:"octo",n:"Cheer-up Octopus",em:"🐙",tip:"High five all eight arms!"}
 ];
 var SB={act:0,id:"",hp:8,px:160,py:350,ex:620,t:0,msg:""};
-function sillyEnter(id){if(pick.h==null){alertWait();return}SB.act=1;SB.id=id;SB.hp=8;SB.t=0;SB.px=160;SB.ex=620;SB.msg=SILLY.filter(function(s){return s.id===id})[0].tip;
+function sillyEnter(id){if(pick.h==null)pick.h=0;SB.act=1;SB.id=id;SB.hp=8;SB.t=0;SB.px=160;SB.ex=620;SB.msg=SILLY.filter(function(s){return s.id===id})[0].tip;
  menu.style.display="none";game.style.display="block";if(window.lvhome)lvhome.style.display="block";document.body.classList.add("lvplay");hideSub();
  try{mrStop()}catch(e){}}
 function sillyFrame(){SB.t++;if(k.arrowleft)SB.px-=4;if(k.arrowright)SB.px+=4;SB.px=Math.max(30,Math.min(860,SB.px));
@@ -5221,7 +5228,7 @@ var lvbar=document.createElement("div");lvbar.id="lvbar";
 var nx=document.createElement("button");nx.type="button";nx.textContent="➡ Next / Done";nx.onclick=function(){if(LV.act)lvNext()};
 lvbar.appendChild(nx);game.appendChild(lvbar);window.lvbar=lvbar;
 var home=document.createElement("button");home.id="lvhome";home.type="button";home.textContent="🏠 Back to Heroes";
-home.style.cssText="display:none;position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9;background:#ffd800;font-size:18px;min-height:48px;padding:8px 16px";
+home.style.cssText="display:none;position:fixed;top:46px;left:8px;z-index:16;background:#ffd800;font-size:16px;min-height:40px;padding:6px 10px";
 home.onclick=function(){if(SB.act){SB.act=0;document.body.classList.remove("lvplay");home.style.display="none";showMenu()}else lvExit()};
 document.body.appendChild(home);window.lvhome=home;
 
