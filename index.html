@@ -77,6 +77,8 @@ body:not(.full) #menu{padding-top:28px}
 #funrow{margin:4px auto 6px;max-width:940px}
 #lvbar{display:none;flex-wrap:wrap;justify-content:center;gap:8px;max-width:900px;margin:6px auto}
 #lvbar button{min-height:52px;font-size:16px;padding:8px 12px;touch-action:manipulation}
+#submenu{max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch}
+#submenu button{min-height:48px;font-size:16px;padding:8px 12px}
 #fightfun{display:none;flex-wrap:wrap;justify-content:center;gap:6px;max-width:900px;margin:4px auto}
 #fightfun button{min-height:44px;font-size:14px;padding:6px 10px;background:#24184a;color:#fff}
 </style></head><body class="dim">
@@ -5107,62 +5109,160 @@ var SONGS={happy:[523,659,784,659,587,698,880,698],bouncy:[392,523,659,523,440,5
 try{var oMusic=musicTick;musicTick=function(){var song=SONGS[V82.music]||SONGS.happy;if(!musicOn||!on)return;beep(song[mstep%song.length],.18,"triangle");if(mstep%2==0)beep(song[mstep%song.length]/4,.25,"sine");mstep++}}catch(e){}
 
 /* shared adventure levels + endless */
-var LV={act:0,kind:"",n:1,seed:1,px:80,py:350,vy:0,f:1,gnd:1,cam:0,t:0,upWas:1,plats:[],stars:[],got:0,need:5,theme:null,msg:"",msgT:0,WW:2400,hero:null};
+var LV={act:0,kind:"",n:1,seed:1,px:80,py:350,vy:0,f:1,gnd:1,cam:0,t:0,upWas:1,plats:[],stars:[],got:0,need:5,theme:null,msg:"",msgT:0,WW:2400,hero:null,run:0};
 window.LV=LV;
 var THEMES=[
- {id:"pizza",n:"Pizza Planet",em:"🍕",sky0:"#ffb347",sky1:"#ffe0a0",gnd:"#f0c14a",deco:"pepper"},
- {id:"candy",n:"Candy Land",em:"🍭",sky0:"#ff9ad4",sky1:"#ffe3f4",gnd:"#ff7ab6",deco:"lolly"},
- {id:"cloud",n:"Cloud Castle",em:"☁️",sky0:"#9ad8ff",sky1:"#eef7ff",gnd:"#dfefff",deco:"cloud"},
- {id:"reef",n:"Underwater Reef",em:"🐠",sky0:"#1d6f9a",sky1:"#7ad0e8",gnd:"#2a8f8a",deco:"fish"},
- {id:"jungle",n:"Jungle Treehouse",em:"🌴",sky0:"#3d8f4a",sky1:"#c8f0a0",gnd:"#2f6a32",deco:"vine"},
- {id:"snow",n:"Snowy Mountain",em:"🏔️",sky0:"#cfe6ff",sky1:"#f4fbff",gnd:"#e8f4ff",deco:"sled"},
- {id:"station",n:"Space Station",em:"🛰️",sky0:"#10182e",sky1:"#2c3d6e",gnd:"#9ab0d0",deco:"star"},
- {id:"toy",n:"Toy Box",em:"🧸",sky0:"#ffd36a",sky1:"#fff1c8",gnd:"#f0a0c0",deco:"toy"},
- {id:"desert",n:"Desert Pyramid",em:"🏜️",sky0:"#f0c878",sky1:"#ffe7b0",gnd:"#e0b060",deco:"sand"},
- {id:"dino",n:"Dinosaur Valley",em:"🦕",sky0:"#8fd4ff",sky1:"#d8f0b0",gnd:"#7cbc62",deco:"dino"},
- {id:"bubble",n:"Bubble Bath Bay",em:"🛁",sky0:"#b8ecff",sky1:"#f4fdff",gnd:"#9ad8f0",deco:"bubble"},
- {id:"pancake",n:"Pancake Peak",em:"🥞",sky0:"#ffd9a0",sky1:"#fff4d8",gnd:"#e0b04a",deco:"cake"},
- {id:"library",n:"Starlight Library",em:"📚",sky0:"#2a2458",sky1:"#6a5aa0",gnd:"#c9b48a",deco:"book"},
- {id:"honey",n:"Honey Hive Hills",em:"🍯",sky0:"#ffe08a",sky1:"#fff6c8",gnd:"#e0b040",deco:"bee"},
- {id:"music",n:"Music Meadow",em:"🎵",sky0:"#c8b0ff",sky1:"#f0e8ff",gnd:"#8ad48a",deco:"note"},
- {id:"pillow",n:"Pillow Fort Park",em:"🛏️",sky0:"#ffd0e6",sky1:"#fff0f6",gnd:"#f0c0d8",deco:"pillow"},
- {id:"river",n:"Rainbow River",em:"🌈",sky0:"#9ad8ff",sky1:"#ffe3f4",gnd:"#7dce6a",deco:"rain"},
- {id:"cookie",n:"Cookie Crater",em:"🍪",sky0:"#c48a4a",sky1:"#f0d2a0",gnd:"#a86b32",deco:"cookie"}
+ {id:"pizza",n:"Pizza Planet",em:"🍕",sky0:"#ffb347",sky1:"#ffe0a0",gnd:"#f0c14a",deco:"pepper",group:"tasty",layout:"classic",mech:"walk",goal:"⭐"},
+ {id:"candy",n:"Candy Land",em:"🍭",sky0:"#ff9ad4",sky1:"#ffe3f4",gnd:"#ff7ab6",deco:"lolly",group:"tasty",layout:"zigzag",mech:"walk",goal:"🍬"},
+ {id:"cloud",n:"Cloud Castle",em:"☁️",sky0:"#9ad8ff",sky1:"#eef7ff",gnd:"#dfefff",deco:"cloud",group:"sky",layout:"moving",mech:"float",goal:"⭐"},
+ {id:"reef",n:"Underwater Reef",em:"🐠",sky0:"#1d6f9a",sky1:"#7ad0e8",gnd:"#2a8f8a",deco:"fish",group:"water",layout:"islands",mech:"bob",goal:"🫧"},
+ {id:"jungle",n:"Jungle Treehouse",em:"🌴",sky0:"#3d8f4a",sky1:"#c8f0a0",gnd:"#2f6a32",deco:"vine",group:"nature",layout:"stairs",mech:"walk",goal:"🍌"},
+ {id:"snow",n:"Snowy Mountain",em:"🏔️",sky0:"#cfe6ff",sky1:"#f4fbff",gnd:"#e8f4ff",deco:"sled",group:"nature",layout:"slide",mech:"ice",goal:"❄️"},
+ {id:"station",n:"Space Station",em:"🛰️",sky0:"#10182e",sky1:"#2c3d6e",gnd:"#9ab0d0",deco:"star",group:"sky",layout:"high",mech:"moon",goal:"⭐"},
+ {id:"toy",n:"Toy Box",em:"🧸",sky0:"#ffd36a",sky1:"#fff1c8",gnd:"#f0a0c0",deco:"toy",group:"cozy",layout:"bounce",mech:"bounce",goal:"🪀"},
+ {id:"desert",n:"Desert Pyramid",em:"🏜️",sky0:"#f0c878",sky1:"#ffe7b0",gnd:"#e0b060",deco:"sand",group:"nature",layout:"islands",mech:"sand",goal:"💎"},
+ {id:"dino",n:"Dinosaur Valley",em:"🦕",sky0:"#8fd4ff",sky1:"#d8f0b0",gnd:"#7cbc62",deco:"dino",group:"nature",layout:"towers",mech:"walk",goal:"🥚"},
+ {id:"bubble",n:"Bubble Bath Bay",em:"🛁",sky0:"#b8ecff",sky1:"#f4fdff",gnd:"#9ad8f0",deco:"bubble",group:"water",layout:"low",mech:"float",goal:"🫧"},
+ {id:"pancake",n:"Pancake Peak",em:"🥞",sky0:"#ffd9a0",sky1:"#fff4d8",gnd:"#e0b04a",deco:"cake",group:"tasty",layout:"stairs",mech:"bounce",goal:"🥞"},
+ {id:"library",n:"Starlight Library",em:"📚",sky0:"#2a2458",sky1:"#6a5aa0",gnd:"#c9b48a",deco:"book",group:"cozy",layout:"high",mech:"walk",goal:"📖"},
+ {id:"honey",n:"Honey Hive Hills",em:"🍯",sky0:"#ffe08a",sky1:"#fff6c8",gnd:"#e0b040",deco:"bee",group:"nature",layout:"moving",mech:"walk",goal:"🍯"},
+ {id:"music",n:"Music Meadow",em:"🎵",sky0:"#c8b0ff",sky1:"#f0e8ff",gnd:"#8ad48a",deco:"note",group:"cozy",layout:"zigzag",mech:"walk",goal:"🎵"},
+ {id:"pillow",n:"Pillow Fort Park",em:"🛏️",sky0:"#ffd0e6",sky1:"#fff0f6",gnd:"#f0c0d8",deco:"pillow",group:"cozy",layout:"bounce",mech:"bounce",goal:"💤"},
+ {id:"river",n:"Rainbow River",em:"🌈",sky0:"#9ad8ff",sky1:"#ffe3f4",gnd:"#7dce6a",deco:"rain",group:"water",layout:"islands",mech:"walk",goal:"🌈"},
+ {id:"cookie",n:"Cookie Crater",em:"🍪",sky0:"#c48a4a",sky1:"#f0d2a0",gnd:"#a86b32",deco:"cookie",group:"tasty",layout:"classic",mech:"walk",goal:"🍪"},
+ {id:"cupcake",n:"Cupcake Town",em:"🧁",sky0:"#ffd0ea",sky1:"#fff4fb",gnd:"#f4a0c8",deco:"cupcake",group:"tasty",layout:"bounce",mech:"bounce",goal:"🧁"},
+ {id:"icecream",n:"Ice Cream Isle",em:"🍦",sky0:"#ffe6f2",sky1:"#fff8e8",gnd:"#f0c8a0",deco:"scoop",group:"tasty",layout:"slide",mech:"ice",goal:"🍦"},
+ {id:"donut",n:"Donut Drive",em:"🍩",sky0:"#ffd8a8",sky1:"#fff0d8",gnd:"#e0a060",deco:"donut",group:"tasty",layout:"rings",mech:"walk",goal:"🍩"},
+ {id:"popcorn",n:"Popcorn Plaza",em:"🍿",sky0:"#fff1b0",sky1:"#fffbe0",gnd:"#f0d878",deco:"popcorn",group:"tasty",layout:"bounce",mech:"bounce",goal:"🍿"},
+ {id:"berry",n:"Berry Basket",em:"🍓",sky0:"#ffb0c8",sky1:"#ffe8f0",gnd:"#7cbc62",deco:"berry",group:"tasty",layout:"low",mech:"walk",goal:"🍓"},
+ {id:"melon",n:"Watermelon Wave",em:"🍉",sky0:"#b8f0a0",sky1:"#eaffd8",gnd:"#5aaa55",deco:"melon",group:"tasty",layout:"moving",mech:"walk",goal:"🍉"},
+ {id:"flower",n:"Flower Garden",em:"🌸",sky0:"#ffd6ea",sky1:"#f4ffe8",gnd:"#7dce6a",deco:"flower",group:"nature",layout:"low",mech:"walk",goal:"🌼"},
+ {id:"mushroom",n:"Mushroom Meadow",em:"🍄",sky0:"#c8f0b0",sky1:"#f0ffe0",gnd:"#6aaa50",deco:"shroom",group:"nature",layout:"bounce",mech:"bounce",goal:"🍄"},
+ {id:"farm",n:"Sunny Farm",em:"🚜",sky0:"#9ad8ff",sky1:"#fff4b0",gnd:"#c8a050",deco:"farm",group:"nature",layout:"stairs",mech:"walk",goal:"🌽"},
+ {id:"autumn",n:"Autumn Leaf Lane",em:"🍂",sky0:"#ffb060",sky1:"#ffe0a0",gnd:"#c87838",deco:"leaf",group:"nature",layout:"moving",mech:"wind",goal:"🍁"},
+ {id:"blossom",n:"Cherry Blossom Path",em:"🌸",sky0:"#ffd0e8",sky1:"#fff0f6",gnd:"#f0b0c8",deco:"petal",group:"nature",layout:"zigzag",mech:"wind",goal:"🌸"},
+ {id:"firefly",n:"Firefly Grove",em:"✨",sky0:"#1a2848",sky1:"#3a5080",gnd:"#2f6a42",deco:"firefly",group:"play",layout:"high",mech:"walk",goal:"✨"},
+ {id:"pebble",n:"Pebble Beach",em:"🪨",sky0:"#9ad8ff",sky1:"#e8f6ff",gnd:"#d8c8a0",deco:"pebble",group:"play",layout:"islands",mech:"walk",goal:"🐚"},
+ {id:"falls",n:"Waterfall Steps",em:"💦",sky0:"#7ec8ff",sky1:"#d8f4ff",gnd:"#5a9aaa",deco:"falls",group:"play",layout:"stairs",mech:"bob",goal:"💧"},
+ {id:"balloon",n:"Balloon Sky",em:"🎈",sky0:"#9ad0ff",sky1:"#e8f4ff",gnd:"#d0e8ff",deco:"balloon",group:"sky",layout:"high",mech:"float",goal:"🎈"},
+ {id:"kite",n:"Kite Hill",em:"🪁",sky0:"#8fd4ff",sky1:"#fff4c8",gnd:"#8ad48a",deco:"kite",group:"sky",layout:"classic",mech:"wind",goal:"🪁"},
+ {id:"moon",n:"Moon Picnic",em:"🌙",sky0:"#0b1230",sky1:"#2a3358",gnd:"#c9cdd6",deco:"moon",group:"sky",layout:"islands",mech:"moon",goal:"⭐"},
+ {id:"starbridge",n:"Star Bridge",em:"🌉",sky0:"#1a1848",sky1:"#4a3a88",gnd:"#8a80c0",deco:"bridge",group:"sky",layout:"bridge",mech:"walk",goal:"⭐"},
+ {id:"comet",n:"Comet Trail",em:"☄️",sky0:"#10182e",sky1:"#3a2a68",gnd:"#6a5a98",deco:"comet",group:"sky",layout:"moving",mech:"moon",goal:"💫"},
+ {id:"planethop",n:"Planet Hop",em:"🪐",sky0:"#120a28",sky1:"#3a2860",gnd:"#d8b4ff",deco:"planet",group:"sky",layout:"islands",mech:"float",goal:"🪐"},
+ {id:"rocketgarden",n:"Rocket Garden",em:"🚀",sky0:"#7ec8ff",sky1:"#d8f0c8",gnd:"#5aaa55",deco:"rocket",group:"sky",layout:"bounce",mech:"launch",goal:"⭐"},
+ {id:"lantern",n:"Lantern Lake",em:"🏮",sky0:"#1a2048",sky1:"#4a3a68",gnd:"#3a6a78",deco:"lantern",group:"sky",layout:"low",mech:"bob",goal:"🏮"},
+ {id:"blanket",n:"Blanket Fort",em:"🏕️",sky0:"#ffe0c0",sky1:"#fff6e8",gnd:"#e0b080",deco:"blanket",group:"cozy",layout:"bounce",mech:"bounce",goal:"🧸"},
+ {id:"teddy",n:"Teddy Picnic",em:"🧸",sky0:"#ffd8b0",sky1:"#fff0d8",gnd:"#8ad48a",deco:"teddy",group:"cozy",layout:"low",mech:"walk",goal:"🧸"},
+ {id:"crayon",n:"Crayon Town",em:"🖍️",sky0:"#fff0a0",sky1:"#ffe8f8",gnd:"#f0a0c0",deco:"crayon",group:"cozy",layout:"stairs",mech:"walk",goal:"🖍️"},
+ {id:"puzzle",n:"Puzzle Park",em:"🧩",sky0:"#c8e8ff",sky1:"#f0f8ff",gnd:"#90c0e0",deco:"puzzle",group:"cozy",layout:"classic",mech:"walk",goal:"🧩"},
+ {id:"story",n:"Storybook Lane",em:"📖",sky0:"#f0e0b0",sky1:"#fff8e0",gnd:"#c9b48a",deco:"story",group:"cozy",layout:"high",mech:"walk",goal:"📖"},
+ {id:"sock",n:"Sock Slide",em:"🧦",sky0:"#ffd0e6",sky1:"#e8f0ff",gnd:"#d0b0e0",deco:"sock",group:"cozy",layout:"slide",mech:"ice",goal:"🧦"},
+ {id:"quilt",n:"Quilt Valley",em:"🧵",sky0:"#ffd8c8",sky1:"#fff0e8",gnd:"#e0a090",deco:"quilt",group:"water",layout:"zigzag",mech:"walk",goal:"🧵"},
+ {id:"duck",n:"Duck Pond",em:"🦆",sky0:"#9ad8ff",sky1:"#e8f8ff",gnd:"#6cbc62",deco:"duck",group:"water",layout:"islands",mech:"bob",goal:"🦆"},
+ {id:"shell",n:"Seashell Shore",em:"🐚",sky0:"#8fd4ff",sky1:"#fff0c8",gnd:"#e8d0a0",deco:"shell",group:"water",layout:"low",mech:"walk",goal:"🐚"},
+ {id:"lily",n:"Lily Pad Lake",em:"🐸",sky0:"#7ec8c0",sky1:"#d8f4e8",gnd:"#3a8a78",deco:"lily",group:"water",layout:"islands",mech:"bob",goal:"🐸"},
+ {id:"rain",n:"Raindrop Ridge",em:"🌧️",sky0:"#8aa0c8",sky1:"#d0dcf0",gnd:"#6a8aaa",deco:"raindrop",group:"water",layout:"stairs",mech:"walk",goal:"💧"},
+ {id:"coral",n:"Coral Cove",em:"🪸",sky0:"#1d6f9a",sky1:"#7ad0e8",gnd:"#e08090",deco:"coral",group:"water",layout:"towers",mech:"float",goal:"🪸"},
+ {id:"puddle",n:"Puddle Jump",em:"☔",sky0:"#a0c8e8",sky1:"#e8f4ff",gnd:"#7aaa88",deco:"puddle",group:"water",layout:"bounce",mech:"bounce",goal:"☔"},
+ {id:"train",n:"Train Track Town",em:"🚂",sky0:"#9ad8ff",sky1:"#ffe8b0",gnd:"#8a8f9a",deco:"train",group:"play",layout:"moving",mech:"walk",goal:"🎫"},
+ {id:"carousel",n:"Carousel Park",em:"🎠",sky0:"#ffd0ea",sky1:"#fff4c8",gnd:"#f0a0c0",deco:"carousel",group:"play",layout:"moving",mech:"walk",goal:"🎠"},
+ {id:"marble",n:"Marble Run",em:"🔮",sky0:"#d0e8ff",sky1:"#f8f0ff",gnd:"#b0c0e0",deco:"marble",group:"play",layout:"slide",mech:"ice",goal:"🔮"},
+ {id:"trampoline",n:"Trampoline Town",em:"🤸",sky0:"#ffe08a",sky1:"#e8f8ff",gnd:"#8ad48a",deco:"tramp",group:"play",layout:"bounce",mech:"bounce",goal:"⭐"},
+ {id:"blocks",n:"Toy Block Castle",em:"🧱",sky0:"#ffd36a",sky1:"#fff1c8",gnd:"#6ec6ff",deco:"blocks",group:"play",layout:"towers",mech:"walk",goal:"🧱"},
+ {id:"sandcastle",n:"Sandcastle Beach",em:"🏰",sky0:"#9ad8ff",sky1:"#ffe7b0",gnd:"#e8d0a0",deco:"castle",group:"play",layout:"stairs",mech:"sand",goal:"🏰"},
+ {id:"parade",n:"Parade Street",em:"🎉",sky0:"#ffb0c8",sky1:"#fff0a0",gnd:"#c0c0d0",deco:"parade",group:"play",layout:"classic",mech:"walk",goal:"🚩"}
+];
+var LEVEL_GROUPS=[
+ {id:"tasty",n:"🍕 Tasty Treats"},
+ {id:"nature",n:"🌳 Nature Trails"},
+ {id:"sky",n:"☁️ Sky and Space"},
+ {id:"cozy",n:"🧸 Cozy Corners"},
+ {id:"water",n:"💧 Water Fun"},
+ {id:"play",n:"🎪 Play Parks"}
 ];
 function hash(n){n=Math.imul(n^0x9e3779b9,2654435761);return ((n>>>0)%10000)/10000}
 function themeFor(kind,n){if(kind==="endless")return THEMES[n%THEMES.length];for(var i=0;i<THEMES.length;i++)if(THEMES[i].id===kind)return THEMES[i];return THEMES[0]}
+function addPlat(x,y,w,extra){var p={x:x,y:y,w:w,h:16};if(extra)for(var k in extra)p[k]=extra[k];LV.plats.push(p);return p}
+function addGoal(x,y){LV.stars.push({x:x,y:y,got:0,em:(LV.theme&&LV.theme.goal)||"⭐"})}
 function genLevel(kind,n){var th=themeFor(kind,n),seed=(kind==="endless"?n*97:kind.length*13+n)*17;LV.theme=th;LV.plats=[];LV.stars=[];LV.got=0;LV.need=5;LV.WW=1800+((n*80)%900);
- LV.plats.push({x:0,y:350,w:LV.WW,h:70});
- for(var i=0;i<8;i++){var x=180+i*200+hash(seed+i)*40,y=250-hash(seed+i*3)*70,w=90+hash(seed+i*5)*50;LV.plats.push({x:x,y:y,w:w,h:16,move:th.deco==="cloud"||kind==="endless"&&i%3==0});LV.stars.push({x:x+w/2,y:y-24,got:0})}
- if(th.deco==="sled")LV.plats.push({x:400,y:300,w:280,h:14,slide:1});
- LV.px=80;LV.py=350;LV.vy=0;LV.cam=0}
+ var layout=kind==="endless"?"classic":(th.layout||"classic"),mech=th.mech||"walk",i,x,y,w,p;
+ if(layout==="islands"){
+  LV.plats.push({x:0,y:350,w:220,h:70});
+  for(i=0;i<6;i++){x=280+i*240;addPlat(x,350,150,{});addGoal(x+75,318)}
+  LV.plats.push({x:LV.WW-220,y:350,w:220,h:70});
+  addPlat(520,280,120,{move:mech==="bob"});addGoal(580,250);
+ }else if(layout==="stairs"){
+  LV.plats.push({x:0,y:350,w:LV.WW,h:70});
+  for(i=0;i<7;i++){x=160+i*210;y=310-i*22;addPlat(x,y,110,{});addGoal(x+55,y-24)}
+ }else if(layout==="zigzag"){
+  LV.plats.push({x:0,y:350,w:LV.WW,h:70});
+  for(i=0;i<8;i++){x=150+i*200;y=i%2?230:290;addPlat(x,y,100,{});addGoal(x+50,y-24)}
+ }else if(layout==="towers"){
+  LV.plats.push({x:0,y:350,w:LV.WW,h:70});
+  for(i=0;i<4;i++){x=220+i*380;addPlat(x,300,90,{});addPlat(x+20,240,90,{});addGoal(x+65,210)}
+  addGoal(160,318);
+ }else if(layout==="high"){
+  LV.plats.push({x:0,y:350,w:LV.WW,h:70});
+  for(i=0;i<7;i++){x=170+i*220;y=200+hash(seed+i)*40;addPlat(x,y,110,{move:mech==="float"&&i%2==0});addGoal(x+55,y-24)}
+ }else if(layout==="low"){
+  LV.plats.push({x:0,y:350,w:LV.WW,h:70});
+  for(i=0;i<6;i++){x=200+i*250;addPlat(x,310,130,{});addGoal(x+65,280)}
+  addGoal(120,318);
+ }else if(layout==="bounce"){
+  LV.plats.push({x:0,y:350,w:LV.WW,h:70});
+  for(i=0;i<7;i++){x=180+i*220;y=250-hash(seed+i)*30;addPlat(x,y,100,{bounce:1});addGoal(x+50,y-28)}
+ }else if(layout==="moving"){
+  LV.plats.push({x:0,y:350,w:LV.WW,h:70});
+  for(i=0;i<7;i++){x=170+i*220;y=240+hash(seed+i)*40;addPlat(x,y,110,{move:1,drift:i%2?1:-1});addGoal(x+55,y-24)}
+ }else if(layout==="slide"){
+  LV.plats.push({x:0,y:350,w:LV.WW,h:70});
+  addPlat(280,300,320,{slide:1});addPlat(760,250,280,{slide:1});addPlat(1180,300,300,{slide:1});
+  addGoal(400,270);addGoal(880,220);addGoal(1300,270);addGoal(200,318);addGoal(1600,318);
+ }else if(layout==="rings"){
+  LV.plats.push({x:0,y:350,w:LV.WW,h:70});
+  for(i=0;i<6;i++){x=200+i*250;addPlat(x,300,70,{});addPlat(x+90,250,70,{});addGoal(x+125,220)}
+ }else if(layout==="bridge"){
+  LV.plats.push({x:0,y:350,w:180,h:70});
+  for(i=0;i<8;i++){x=200+i*190;addPlat(x,300-(i%3)*20,120,{});addGoal(x+60,270-(i%3)*20)}
+  LV.plats.push({x:LV.WW-180,y:350,w:180,h:70});
+ }else{
+  LV.plats.push({x:0,y:350,w:LV.WW,h:70});
+  for(i=0;i<8;i++){x=180+i*200+hash(seed+i)*40;y=250-hash(seed+i*3)*70;w=90+hash(seed+i*5)*50;addPlat(x,y,w,{move:th.deco==="cloud"||kind==="endless"&&i%3==0});addGoal(x+w/2,y-24)}
+ }
+ if(th.deco==="sled")addPlat(400,300,280,{slide:1});
+ if(LV.stars.length<5){for(i=LV.stars.length;i<5;i++)addGoal(160+i*220,318)}
+ LV.need=Math.min(5,LV.stars.length);LV.px=80;LV.py=350;LV.vy=0;LV.cam=0}
 function lvFit(){if(!LV.act&&!SB.act)return;if(window.modeFit)window.modeFit(window.lvbar)}
 function lvEnter(kind,n){if(pick.h==null)pick.h=0;if(menu.style.display==="none"&&!LV.act)return;
  try{mrStop()}catch(e){}
- LV.act=1;LV.kind=kind;LV.n=n||1;LV.hero=C[pick.h];LV.t=0;genLevel(kind,LV.n);
+ LV.act=1;LV.run=(LV.run||0)+1;LV.kind=kind;LV.n=n||1;LV.hero=C[pick.h];LV.t=0;genLevel(kind,LV.n);
  for(var kk in k)k[kk]=0;menu.style.display="none";game.style.display="block";over.style.display="none";
  ["invb","telb","pick60"].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display="none"});
  if(window.lvhome)lvhome.style.display="block";if(window.lvbar)lvbar.style.display="flex";
  document.body.classList.add("lvplay");if(window.padBright)padBright();hideSub();
- LV.msg=(LV.theme.em+" "+LV.theme.n+(kind==="endless"?" · Level "+LV.n:"")+"! Collect 5 stars!");LV.msgT=140;
+ LV.msg=(LV.theme.em+" "+LV.theme.n+(kind==="endless"?" · Level "+LV.n:"")+"! Collect "+LV.need+" "+(LV.theme.goal||"⭐")+"!");LV.msgT=140;
  sticker(kind==="endless"?"endless":kind,LV.theme.n);lvFit()}
 function alertWait(){if(pick.h==null)pick.h=0;var b=document.getElementById("morelvb");if(b)b.textContent="🗺️ More Levels"}
 function lvExit(){if(!LV.act)return;LV.act=0;document.body.classList.remove("lvplay");["invb","telb","pick60"].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display=""});if(window.lvhome)lvhome.style.display="none";if(window.lvbar)lvbar.style.display="none";c.style.height="";showMenu()}
 function lvNext(){if(LV.kind==="endless"){LV.n++;try{localStorage.hfEndless=String(LV.n)}catch(e){}genLevel("endless",LV.n);LV.msg="♾️ Endless level "+LV.n+"!";LV.msgT=120;if(LV.n>=8)winPrize()}
  else{lvExit()}}
 function lvTick(){LV.t++;if(LV.msgT>0)LV.msgT--;
- var left=k.arrowleft,right=k.arrowright,spd=LV.theme&&LV.theme.deco==="sand"?3.6:4.4;
+ var mech=LV.theme&&LV.theme.mech||"walk";
+ var left=k.arrowleft,right=k.arrowright,spd=mech==="sand"||LV.theme&&LV.theme.deco==="sand"?3.6:mech==="ice"?5.1:4.4;
  if(left&&!right){LV.px-=spd;LV.f=-1}if(right&&!left){LV.px+=spd;LV.f=1}
- if(LV.theme&&LV.theme.deco==="sled"&&LV.gnd)LV.px+=1.4;
+ if(LV.theme&&(LV.theme.deco==="sled"||mech==="ice")&&LV.gnd)LV.px+=1.2;
+ if(mech==="wind")LV.px+=Math.sin(LV.t/28)*1.1;
  LV.px=Math.max(24,Math.min(LV.WW-24,LV.px));
- var grav=LV.theme&&(LV.theme.id==="station"||LV.theme.id==="cloud")?.28:.46;LV.vy=Math.min(11,LV.vy+grav);
- if(k.arrowup&&!LV.upWas&&LV.gnd){LV.vy=LV.theme&&LV.theme.id==="station"?-11:-8.8;LV.gnd=0}
+ var grav=mech==="moon"||mech==="float"||LV.theme&&(LV.theme.id==="station"||LV.theme.id==="cloud")?.28:.46;LV.vy=Math.min(11,LV.vy+grav);
+ if(k.arrowup&&!LV.upWas&&LV.gnd){LV.vy=mech==="moon"||LV.theme&&LV.theme.id==="station"?-11:mech==="launch"?-12:-8.8;LV.gnd=0}
  LV.upWas=k.arrowup?1:0;if(k.arrowup&&LV.py<345)LV.vy=Math.max(LV.vy-1.6,-7);
+ if(mech==="float"&&k.arrowup&&LV.py<345)LV.vy=Math.max(LV.vy-.28,-3.6);
  LV.py+=LV.vy;LV.gnd=0;
- LV.plats.forEach(function(p){if(p.move)p.y=p.y+Math.sin(LV.t/20+p.x)*0.4;if(LV.vy>=0&&LV.px>p.x&&LV.px<p.x+p.w&&LV.py>=p.y&&LV.py<=p.y+18){LV.py=p.y;LV.vy=p.slide?-2:0;LV.gnd=1;if(LV.theme&&LV.theme.deco==="cloud"&&LV.py<340)LV.vy=-6}});
+ LV.plats.forEach(function(p){if(p.move){if(p.drift)p.x=Math.max(40,Math.min(LV.WW-p.w-20,p.x+p.drift*1.1));else p.y=p.y+Math.sin(LV.t/20+p.x)*0.4}if(LV.vy>=0&&LV.px>p.x&&LV.px<p.x+p.w&&LV.py>=p.y&&LV.py<=p.y+18){LV.py=p.y;LV.vy=p.bounce||mech==="bounce"&&p.y<340?-11:p.slide?-2:0;LV.gnd=p.bounce?0:1;if(LV.theme&&LV.theme.deco==="cloud"&&LV.py<340)LV.vy=-6}});
  if(LV.py>420){LV.py=350;LV.px=Math.max(40,LV.px-80);LV.vy=0}
  LV.stars.forEach(function(s){if(!s.got&&Math.hypot(LV.px-s.x,LV.py-20-s.y)<28){s.got=1;LV.got++;try{beep(880,.05,"triangle")}catch(e){}}});
- if(LV.got>=LV.need){if(LV._prizeParty){winPrize();LV._prizeParty=0}LV.msg="⭐ Level clear!";LV.msgT=80;if(LV.kind==="endless")lvNext();else{sticker(LV.kind,LV.theme.n);setTimeout(lvExit,500);LV.got=-99}}
+ if(LV.got>=LV.need){if(LV._prizeParty){winPrize();LV._prizeParty=0}LV.msg="⭐ Level clear!";LV.msgT=80;if(LV.kind==="endless")lvNext();else{sticker(LV.kind,LV.theme.n);var run=LV.run;setTimeout(function(){if(LV.act&&LV.run===run)lvExit()},500);LV.got=-99}}
  LV.cam=Math.max(0,Math.min(LV.WW-900,LV.px-420))}
 function lvDraw(){var th=LV.theme,g=x.createLinearGradient(0,0,0,420);g.addColorStop(0,th.sky0);g.addColorStop(1,th.sky1);x.fillStyle=g;x.fillRect(0,0,900,420);
  x.save();x.translate(-LV.cam,0);
@@ -5173,12 +5273,65 @@ function lvDraw(){var th=LV.theme,g=x.createLinearGradient(0,0,0,420);g.addColor
  if(th.deco==="dino"){x.font="34px serif";x.fillText("🦕",220,330);x.fillText("🦖",640,330)}
  if(th.deco==="toy"){x.font="30px serif";x.fillText("🧸",180,320);x.fillText("🪀",500,320)}
  if(th.deco==="bee"){x.font="20px serif";x.fillText("🐝",LV.px+60,260)}
- LV.stars.forEach(function(s){if(s.got)return;x.font="20px serif";x.textAlign="center";x.fillText("⭐",s.x,s.y)});
+ if(th.deco==="cupcake")for(var cu=90;cu<LV.WW;cu+=200){x.font="22px serif";x.fillText("🧁",cu,328)}
+ if(th.deco==="scoop")for(var sc=100;sc<LV.WW;sc+=210){x.font="22px serif";x.fillText("🍦",sc,326)}
+ if(th.deco==="donut")for(var dn=120;dn<LV.WW;dn+=220){x.font="22px serif";x.fillText("🍩",dn,326)}
+ if(th.deco==="popcorn")for(var pc=80;pc<LV.WW;pc+=190){x.font="20px serif";x.fillText("🍿",pc,328)}
+ if(th.deco==="berry")for(var br=110;br<LV.WW;br+=180){x.font="20px serif";x.fillText("🍓",br,328)}
+ if(th.deco==="melon")for(var ml=100;ml<LV.WW;ml+=230){x.font="22px serif";x.fillText("🍉",ml,326)}
+ if(th.deco==="flower")for(var fl=70;fl<LV.WW;fl+=140){x.font="20px serif";x.fillText(fl%280?"🌼":"🌸",fl,330)}
+ if(th.deco==="shroom")for(var sh=90;sh<LV.WW;sh+=170){x.font="22px serif";x.fillText("🍄",sh,328)}
+ if(th.deco==="farm"){x.font="26px serif";x.fillText("🚜",240,330);x.fillText("🌽",620,328)}
+ if(th.deco==="leaf")for(var lf=80;lf<LV.WW;lf+=160){x.font="20px serif";x.fillText("🍂",lf,300+Math.sin(LV.t/12+lf)*10)}
+ if(th.deco==="petal")for(var pt=90;pt<LV.WW;pt+=150){x.font="18px serif";x.fillText("🌸",pt,290+Math.sin(LV.t/10+pt)*8)}
+ if(th.deco==="firefly")for(var ff=60;ff<LV.WW;ff+=130){x.globalAlpha=.55+.45*Math.abs(Math.sin(LV.t/10+ff));x.font="16px serif";x.fillText("✨",ff,180+(ff%40));x.globalAlpha=1}
+ if(th.deco==="pebble")for(var pb=80;pb<LV.WW;pb+=120){x.fillStyle="#c8b890";x.beginPath();x.ellipse(pb,338,16,7,0,0,7);x.fill()}
+ if(th.deco==="falls"){x.fillStyle="rgba(180,230,255,.55)";x.fillRect(LV.cam+40,40,28,300)}
+ if(th.deco==="balloon")for(var ba=100;ba<LV.WW;ba+=210){x.font="22px serif";x.fillText("🎈",ba,160+Math.sin(LV.t/14+ba)*8)}
+ if(th.deco==="kite"){x.font="24px serif";x.fillText("🪁",LV.px+70,180+Math.sin(LV.t/12)*10)}
+ if(th.deco==="moon"){x.fillStyle="#f4f0c8";x.beginPath();x.arc(LV.cam+760,70,28,0,7);x.fill()}
+ if(th.deco==="bridge"){x.strokeStyle="#ffe14a";x.lineWidth=3;x.beginPath();x.moveTo(180,300);x.lineTo(LV.WW-180,280);x.stroke()}
+ if(th.deco==="comet"){x.font="22px serif";x.fillText("☄️",LV.cam+200+((LV.t*3)%500),90)}
+ if(th.deco==="planet"){x.font="26px serif";x.fillText("🪐",300,120);x.fillText("🌙",700,100)}
+ if(th.deco==="rocket"){x.font="26px serif";x.fillText("🚀",640,300)}
+ if(th.deco==="lantern")for(var ln=90;ln<LV.WW;ln+=180){x.font="20px serif";x.fillText("🏮",ln,200+Math.sin(LV.t/16+ln)*6)}
+ if(th.deco==="blanket"){x.font="24px serif";x.fillText("🛏️",200,320);x.fillText("🧸",520,320)}
+ if(th.deco==="teddy"){x.font="26px serif";x.fillText("🧸",180,320);x.fillText("🧺",560,324)}
+ if(th.deco==="crayon")for(var cr=80;cr<LV.WW;cr+=150){x.fillStyle=["#f66","#6cf","#fd0","#8d8"][cr%4];x.fillRect(cr,300,10,40)}
+ if(th.deco==="puzzle")for(var pz=100;pz<LV.WW;pz+=170){x.font="20px serif";x.fillText("🧩",pz,328)}
+ if(th.deco==="story"){x.font="24px serif";x.fillText("📖",220,320);x.fillText("📚",640,320)}
+ if(th.deco==="sock")for(var so=110;so<LV.WW;so+=190){x.font="20px serif";x.fillText("🧦",so,328)}
+ if(th.deco==="quilt")for(var qu=0;qu<LV.WW;qu+=80){x.fillStyle=qu%160?"#f0a0c0":"#ffe08a";x.fillRect(qu,338,80,12)}
+ if(th.deco==="duck"){x.font="22px serif";x.fillText("🦆",LV.px+70,300+Math.sin(LV.t/10)*6)}
+ if(th.deco==="shell")for(var se=90;se<LV.WW;se+=160){x.font="18px serif";x.fillText("🐚",se,332)}
+ if(th.deco==="lily")for(var ly=140;ly<LV.WW;ly+=180){x.font="20px serif";x.fillText("🪷",ly,336)}
+ if(th.deco==="raindrop")for(var rd=40;rd<900;rd+=70){x.fillStyle="rgba(180,210,255,.7)";x.fillRect(LV.cam+rd, (LV.t*4+rd)%280, 2, 10)}
+ if(th.deco==="coral")for(var co=80;co<LV.WW;co+=150){x.font="22px serif";x.fillText("🪸",co,328)}
+ if(th.deco==="puddle")for(var pu=100;pu<LV.WW;pu+=170){x.fillStyle="rgba(120,190,230,.7)";x.beginPath();x.ellipse(pu,340,28,8,0,0,7);x.fill()}
+ if(th.deco==="train"){x.font="26px serif";x.fillText("🚂",180+((LV.t*2)%900),328)}
+ if(th.deco==="carousel"){x.font="28px serif";x.fillText("🎠",450,300)}
+ if(th.deco==="marble")for(var mb=120;mb<LV.WW;mb+=200){x.font="18px serif";x.fillText("🔮",mb,328)}
+ if(th.deco==="tramp")for(var tr=160;tr<LV.WW;tr+=240){x.fillStyle="#66f";x.fillRect(tr,332,50,8)}
+ if(th.deco==="blocks")for(var bk=80;bk<LV.WW;bk+=90){x.fillStyle=bk%180?"#6ec6ff":"#ffd36a";x.fillRect(bk,318,28,22)}
+ if(th.deco==="castle"){x.font="28px serif";x.fillText("🏰",520,318)}
+ if(th.deco==="parade")for(var pa=70;pa<LV.WW;pa+=140){x.font="20px serif";x.fillText(pa%280?"🎈":"🚩",pa,328)}
+ if(th.deco==="pepper")for(var pe=90;pe<LV.WW;pe+=170){x.font="18px serif";x.fillText("🍕",pe,330)}
+ if(th.deco==="cake")for(var ck=100;ck<LV.WW;ck+=190){x.font="20px serif";x.fillText("🥞",ck,328)}
+ if(th.deco==="book"){x.font="22px serif";x.fillText("📚",200,320);x.fillText("📖",620,320)}
+ if(th.deco==="note")for(var nt=90;nt<LV.WW;nt+=160){x.font="20px serif";x.fillText("🎵",nt,300+Math.sin(LV.t/9+nt)*6)}
+ if(th.deco==="pillow"){x.font="24px serif";x.fillText("🛏️",240,322)}
+ if(th.deco==="rain"){x.font="26px serif";x.fillText("🌈",LV.cam+450,80)}
+ if(th.deco==="cookie")for(var ck2=90;ck2<LV.WW;ck2+=180){x.font="20px serif";x.fillText("🍪",ck2,328)}
+ if(th.deco==="star")for(var st=80;st<LV.WW;st+=150){x.font="16px serif";x.fillText("⭐",st,120+(st%50))}
+ if(th.deco==="bubble")for(var bb=70;bb<LV.WW;bb+=140){x.font="18px serif";x.fillText("🫧",bb,280+Math.sin(LV.t/11+bb)*10)}
+ if(th.deco==="sand")for(var sd=60;sd<LV.WW;sd+=130){x.fillStyle="#e0b060";x.fillRect(sd,336,24,6)}
+ if(th.deco==="cloud")for(var cl=80;cl<LV.WW;cl+=200){x.font="22px serif";x.fillText("☁️",cl,140)}
+ LV.stars.forEach(function(s){if(s.got)return;x.font="20px serif";x.textAlign="center";x.fillText(s.em||"⭐",s.x,s.y)});
  var col=LV.hero&&LV.hero.c||"#6ec6ff";x.fillStyle=col;x.fillRect(LV.px-12,LV.py-42,24,30);x.fillStyle="#ffe0c2";x.fillRect(LV.px-10,LV.py-60,20,18);
  x.restore();
  x.save();x.setTransform(1,0,0,1,0,0);var lx=window.hudInset?window.hudInset():10;x.globalAlpha=.9;x.fillStyle="#1d1446";x.beginPath();if(x.roundRect)x.roundRect(lx,8,210,22,10);else x.rect(lx,8,210,22);x.fill();
  x.globalAlpha=1;x.fillStyle="#fff";x.font="bold 13px sans-serif";x.textAlign="left";x.textBaseline="middle";x.fillText(th.em+" "+(LV.kind==="endless"?"Endless "+LV.n:th.n),lx+8,19);
- x.fillStyle="#ffe14a";x.fillText("⭐ "+Math.max(0,LV.got)+"/"+LV.need,760,19);
+ x.fillStyle="#ffe14a";x.fillText((th.goal||"⭐")+" "+Math.max(0,LV.got)+"/"+LV.need,760,19);
  if(LV.msgT>0){x.font="bold 14px sans-serif";var tw=Math.min(500,x.measureText(LV.msg).width+22);x.fillStyle="rgba(29,20,70,.85)";x.beginPath();if(x.roundRect)x.roundRect(450-tw/2,58,tw,24,12);else x.rect(450-tw/2,58,tw,24);x.fill();x.fillStyle="#ffe14a";x.textAlign="center";x.fillText(LV.msg,450,70)}
  x.restore()}
 function lvFrame(){lvTick();x.save();x.setTransform(1,0,0,1,0,0);x.setLineDash([]);x.lineWidth=1;x.globalAlpha=1;lvDraw();x.restore();if(LV.t%20===0)lvFit()}
@@ -5215,7 +5368,12 @@ function showSub(title,items){var s=document.getElementById("submenu");if(!s)ret
  var row=s.lastChild;items.forEach(function(it){var b=document.createElement("button");b.type="button";b.textContent=it.t;b.style.background=it.bg||"#fff6d8";b.onclick=it.fn;row.appendChild(b)});
  var c=document.createElement("button");c.type="button";c.textContent="✖ Close";c.onclick=hideSub;row.appendChild(c)}
 function need(){if(pick.h==null)pick.h=0;var b=document.getElementById("morelvb");if(b)b.textContent="🗺️ More Levels";return 1}
-document.getElementById("morelvb").onclick=function(){if(pick.h==null)pick.h=0;this.textContent="🗺️ More Levels";showSub("🗺️ More Levels",THEMES.map(function(th){return{t:th.em+" "+th.n,fn:function(){if(need())lvEnter(th.id,1)}}}))};
+function showLevelGroup(gid){var g=LEVEL_GROUPS.filter(function(q){return q.id===gid})[0]||LEVEL_GROUPS[0];
+ var items=[{t:"⬅ All groups",fn:showLevelGroups,bg:"#c9a8ff"}];
+ THEMES.filter(function(th){return th.group===g.id}).forEach(function(th){items.push({t:th.em+" "+th.n,fn:function(){if(need())lvEnter(th.id,1)}})});
+ showSub("🗺️ "+g.n,items)}
+function showLevelGroups(){showSub("🗺️ More Levels · 60",LEVEL_GROUPS.map(function(g){return{t:g.n,fn:function(){showLevelGroup(g.id)},bg:"#ffe08a"}}))}
+document.getElementById("morelvb").onclick=function(){if(pick.h==null)pick.h=0;this.textContent="🗺️ More Levels";showLevelGroups()};
 document.getElementById("endlessb").onclick=function(){if(!need())return;var n=parseInt(localStorage.hfEndless||"1",10)||1;lvEnter("endless",n)};
 document.getElementById("sillyb").onclick=function(){showSub("😄 Silly Friends",SILLY.map(function(s){return{t:s.em+" "+s.n,fn:function(){sillyEnter(s.id)}}}))};
 document.getElementById("styleb").onclick=function(){showSub("👗 Style", [
